@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane maxHeight="Infinity" maxWidth="Infinity" prefHeight="640.0" prefWidth="900.0" styleClass="app-root"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="lk.ijse.nnmotorsmanagementsystem.controller.SalesController">
+    <stylesheets>
+        <URL value="@style.css" />
+    </stylesheets>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="top-bar">
+            <padding><Insets bottom="16.0" left="24.0" right="24.0" top="16.0" /></padding>
+            <Label styleClass="brand-title" text="N.N Motors" />
+            <Label styleClass="muted-text" text="Point of sale" />
+            <HBox HBox.hgrow="ALWAYS" />
+            <Button onAction="#toggleTheme" styleClass="secondary-button" text="Switch theme" />
+        </HBox>
+    </top>
+    <center>
+        <VBox spacing="18.0" styleClass="page-content">
+            <padding><Insets bottom="28.0" left="32.0" right="32.0" top="28.0" /></padding>
+            <Label styleClass="page-title" text="Record a sale" />
+            <VBox spacing="14.0" styleClass="content-section">
+                <padding><Insets bottom="22.0" left="22.0" right="22.0" top="22.0" /></padding>
+                <Label text="Spare part" />
+                <ComboBox fx:id="cmbProduct" maxWidth="Infinity" promptText="Select an in-stock spare part" />
+                <HBox alignment="CENTER_LEFT" spacing="18.0">
+                    <VBox spacing="6.0">
+                        <Label text="Quantity" />
+                        <Spinner fx:id="spnQuantity" editable="true" prefWidth="140.0" />
+                    </VBox>
+                    <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                        <Label text="Payment method" />
+                        <ComboBox fx:id="cmbPayment" maxWidth="Infinity" promptText="Cash or card" />
+                    </VBox>
+                </HBox>
+                <Label fx:id="lblTotal" styleClass="section-title" text="Total: LKR 0.00" />
+                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                    <Button onAction="#showDashboard" styleClass="secondary-button" text="Dashboard" />
+                    <Button onAction="#completeSale" styleClass="primary-button" text="Complete sale" />
+                </HBox>
+            </VBox>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <Label fx:id="lblSaleStatus" styleClass="muted-text" text="Select an item to begin." HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnExportReceipt" onAction="#exportReceipt" styleClass="secondary-button" text="Export receipt" disable="true" />
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

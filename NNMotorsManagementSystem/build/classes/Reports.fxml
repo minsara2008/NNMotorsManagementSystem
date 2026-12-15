@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane maxHeight="Infinity" maxWidth="Infinity" prefHeight="720.0" prefWidth="1120.0" styleClass="app-root"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="lk.ijse.nnmotorsmanagementsystem.controller.ReportsController">
+    <stylesheets>
+        <URL value="@style.css" />
+    </stylesheets>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="top-bar">
+            <padding><Insets bottom="16.0" left="24.0" right="24.0" top="16.0" /></padding>
+            <Label styleClass="brand-title" text="N.N Motors" />
+            <Label styleClass="muted-text" text="Reports" />
+            <HBox HBox.hgrow="ALWAYS" />
+            <Button onAction="#toggleTheme" styleClass="secondary-button" text="Switch theme" />
+        </HBox>
+    </top>
+    <center>
+        <VBox spacing="16.0" styleClass="page-content">
+            <padding><Insets bottom="24.0" left="28.0" right="28.0" top="24.0" /></padding>
+            <Label styleClass="page-title" text="Business reports" />
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <ComboBox fx:id="cmbReportType" prefWidth="220.0" promptText="Report type" />
+                <DatePicker fx:id="dpFrom" promptText="From" />
+                <DatePicker fx:id="dpTo" promptText="To" />
+                <Button onAction="#runReport" styleClass="secondary-button" text="Run report" />
+                <Button onAction="#exportReport" styleClass="primary-button" text="Export CSV" />
+                <Button onAction="#showDashboard" styleClass="secondary-button" text="Dashboard" />
+            </HBox>
+            <Label fx:id="lblSummary" styleClass="muted-text" text="Choose a report and date range." />
+            <TableView fx:id="tblReports" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colDate" prefWidth="140.0" text="Date / month" />
+                    <TableColumn fx:id="colReference" prefWidth="190.0" text="Reference" />
+                    <TableColumn fx:id="colDescription" prefWidth="520.0" text="Details" />
+                    <TableColumn fx:id="colQuantity" prefWidth="120.0" text="Quantity" />
+                    <TableColumn fx:id="colAmount" prefWidth="150.0" text="Amount (LKR)" />
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+</BorderPane>

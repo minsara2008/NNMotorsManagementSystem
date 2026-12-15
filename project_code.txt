@@ -1,0 +1,794 @@
+﻿
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\sql\schema.sql ---
+CREATE DATABASE IF NOT EXISTS nn_motors_db;
+USE nn_motors_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(100) NOT NULL
+);
+
+-- App user (change the password, then set the same one in DB_PASSWORD env variable)
+-- CREATE USER 'nn_motors_app'@'localhost' IDENTIFIED BY 'your_password';
+-- GRANT ALL ON nn_motors_db.* TO 'nn_motors_app'@'localhost';
+
+-- Add an admin: generate a BCrypt hash of your password (e.g. https://bcrypt-generator.com, cost 10-12)
+-- and put it below.
+-- INSERT INTO users (username, password_hash) VALUES ('admin', '$2a$10$PASTE_YOUR_HASH_HERE');
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\DashboardController.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+/**
+ *
+ * @author pasin
+ */
+public class DashboardController {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\LoginController.java ---
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+import at.favre.lib.crypto.bcrypt.BCrypt;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import lk.ijse.nnmotorsmanagementsystem.db.DBConnection;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class LoginController {
+
+    private static final Logger logger = Logger.getLogger(LoginController.class.getName());
+
+    @FXML
+    private TextField txtUsername;
+
+    @FXML
+    private PasswordField txtPassword;
+
+    @FXML
+    void handleLogin(ActionEvent event) {
+
+        String username = txtUsername.getText().trim();
+        String password = txtPassword.getText();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            show(Alert.AlertType.WARNING, "Please enter username and password.");
+            return;
+        }
+
+        String sql = "SELECT password_hash FROM users WHERE username = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stm = con.prepareStatement(sql)) {
+
+            stm.setString(1, username);
+
+            boolean loginOk = false;
+
+            try (ResultSet rs = stm.executeQuery()) {
+                if (rs.next()) {
+                    String hash = rs.getString("password_hash");
+                    loginOk = BCrypt.verifyer()
+                            .verify(password.toCharArray(), hash)
+                            .verified;
+                }
+            }
+
+            if (loginOk) {
+                show(Alert.AlertType.INFORMATION, "Login successful!");
+                // TODO: open the dashboard here
+            } else {
+                show(Alert.AlertType.ERROR, "Invalid username or password.");
+            }
+
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "Database error during login", e);
+            show(Alert.AlertType.ERROR, "A database error occurred. Please try again later.");
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Unexpected error during login", e);
+            show(Alert.AlertType.ERROR, "An unexpected error occurred.");
+        } finally {
+            txtPassword.clear();
+        }
+    }
+
+    private void show(Alert.AlertType type, String message) {
+        new Alert(type, message).showAndWait();
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\ProductFormController.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+/**
+ *
+ * @author pasin
+ */
+public class ProductFormController {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\ProductUpdateController.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+/**
+ *
+ * @author pasin
+ */
+public class ProductUpdateController {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\dao\ProductDAO.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.dao;
+
+/**
+ *
+ * @author pasin
+ */
+public class ProductDAO {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\db\DBConnection.java ---
+package lk.ijse.nnmotorsmanagementsystem.db;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class DBConnection {
+
+    private static Connection connection;
+
+    public static Connection getConnection() throws SQLException {
+
+        if (connection == null || connection.isClosed()) {
+
+            String password = System.getenv("DB_PASSWORD");
+            if (password == null) {
+                password = "YOUR_DATABASE_PASSWORD"; // fallback for local testing only
+            }
+
+            connection = DriverManager.getConnection(
+                    "jdbc:mysql://127.0.0.1:3306/nn_motors_db",
+                    "nn_motors_app",
+                    password
+            );
+        }
+
+        return connection;
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\model\Product.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.model;
+
+/**
+ *
+ * @author pasin
+ */
+public class Product {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\util\SceneNavigator.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.util;
+
+/**
+ *
+ * @author pasin
+ */
+public class SceneNavigator {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\Launcher.java ---
+package lk.ijse.nnmotorsmanagementsystem;
+
+public class Launcher {
+    public static void main(String[] args) {
+        NNMotorsManagementSystem.main(args);
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\NNMotorsManagementSystem.java ---
+package lk.ijse.nnmotorsmanagementsystem;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.net.URL;
+
+public class NNMotorsManagementSystem extends Application {
+
+    @Override
+    public void start(Stage stage) throws Exception {
+        URL fxmlUrl = getClass().getResource("/Login.fxml");
+        if (fxmlUrl == null) {
+            throw new IllegalStateException("Cannot find /Login.fxml on the classpath");
+        }
+
+        Parent root = FXMLLoader.load(fxmlUrl);
+        stage.setTitle("NN Motors Management System");
+        stage.setScene(new Scene(root));
+        stage.setResizable(false);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\resources\Dashboard.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\resources\Login.fxml ---
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="458.0" prefWidth="635.0"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="lk.ijse.nnmotorsmanagementsystem.controller.LoginController">
+   <center>
+      <VBox alignment="TOP_CENTER" maxHeight="350.0" maxWidth="350.0" prefHeight="350.0" prefWidth="350.0"
+            style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 30; -fx-spacing: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+         <children>
+            <Label text="N.N Motors - Admin Login">
+               <font>
+                  <Font name="System Bold" size="24.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="30.0" />
+               </VBox.margin>
+            </Label>
+            <TextField fx:id="txtUsername" alignment="CENTER" prefWidth="250.0" promptText="Username">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </TextField>
+            <PasswordField fx:id="txtPassword" alignment="CENTER" prefWidth="250.0" promptText="Password">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </PasswordField>
+            <Button defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" prefWidth="250.0"
+                    style="-fx-background-color: lightgreen;" text="Login">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </Button>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\resources\ProductForm.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\resources\ProductUpdate.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\src\main\resources\style.css ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\target\classes\Dashboard.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\target\classes\Login.fxml ---
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="458.0" prefWidth="635.0"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="lk.ijse.nnmotorsmanagementsystem.controller.LoginController">
+   <center>
+      <VBox alignment="TOP_CENTER" maxHeight="350.0" maxWidth="350.0" prefHeight="350.0" prefWidth="350.0"
+            style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 30; -fx-spacing: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+         <children>
+            <Label text="N.N Motors - Admin Login">
+               <font>
+                  <Font name="System Bold" size="24.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="30.0" />
+               </VBox.margin>
+            </Label>
+            <TextField fx:id="txtUsername" alignment="CENTER" prefWidth="250.0" promptText="Username">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </TextField>
+            <PasswordField fx:id="txtPassword" alignment="CENTER" prefWidth="250.0" promptText="Password">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </PasswordField>
+            <Button defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" prefWidth="250.0"
+                    style="-fx-background-color: lightgreen;" text="Login">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </Button>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\target\classes\ProductForm.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\target\classes\ProductUpdate.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\NNMotorsManagementSystem\target\classes\style.css ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\sql\schema.sql ---
+CREATE DATABASE IF NOT EXISTS nn_motors_db;
+USE nn_motors_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(100) NOT NULL
+);
+
+-- App user (change the password, then set the same one in DB_PASSWORD env variable)
+-- CREATE USER 'nn_motors_app'@'localhost' IDENTIFIED BY 'your_password';
+-- GRANT ALL ON nn_motors_db.* TO 'nn_motors_app'@'localhost';
+
+-- Add an admin: generate a BCrypt hash of your password (e.g. https://bcrypt-generator.com, cost 10-12)
+-- and put it below.
+-- INSERT INTO users (username, password_hash) VALUES ('admin', '$2a$10$PASTE_YOUR_HASH_HERE');
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\DashboardController.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+/**
+ *
+ * @author pasin
+ */
+public class DashboardController {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\LoginController.java ---
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+import at.favre.lib.crypto.bcrypt.BCrypt;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import lk.ijse.nnmotorsmanagementsystem.db.DBConnection;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class LoginController {
+
+    private static final Logger logger = Logger.getLogger(LoginController.class.getName());
+
+    @FXML
+    private TextField txtUsername;
+
+    @FXML
+    private PasswordField txtPassword;
+
+    @FXML
+    void handleLogin(ActionEvent event) {
+
+        String username = txtUsername.getText().trim();
+        String password = txtPassword.getText();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            show(Alert.AlertType.WARNING, "Please enter username and password.");
+            return;
+        }
+
+        String sql = "SELECT password_hash FROM users WHERE username = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement stm = con.prepareStatement(sql)) {
+
+            stm.setString(1, username);
+
+            boolean loginOk = false;
+
+            try (ResultSet rs = stm.executeQuery()) {
+                if (rs.next()) {
+                    String hash = rs.getString("password_hash");
+                    loginOk = BCrypt.verifyer()
+                            .verify(password.toCharArray(), hash)
+                            .verified;
+                }
+            }
+
+            if (loginOk) {
+                show(Alert.AlertType.INFORMATION, "Login successful!");
+                // TODO: open the dashboard here
+            } else {
+                show(Alert.AlertType.ERROR, "Invalid username or password.");
+            }
+
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "Database error during login", e);
+            show(Alert.AlertType.ERROR, "A database error occurred. Please try again later.");
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Unexpected error during login", e);
+            show(Alert.AlertType.ERROR, "An unexpected error occurred.");
+        } finally {
+            txtPassword.clear();
+        }
+    }
+
+    private void show(Alert.AlertType type, String message) {
+        new Alert(type, message).showAndWait();
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\ProductFormController.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+/**
+ *
+ * @author pasin
+ */
+public class ProductFormController {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\controller\ProductUpdateController.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.controller;
+
+/**
+ *
+ * @author pasin
+ */
+public class ProductUpdateController {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\dao\ProductDAO.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.dao;
+
+/**
+ *
+ * @author pasin
+ */
+public class ProductDAO {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\db\DBConnection.java ---
+package lk.ijse.nnmotorsmanagementsystem.db;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class DBConnection {
+
+    private static Connection connection;
+
+    public static Connection getConnection() throws SQLException {
+
+        if (connection == null || connection.isClosed()) {
+
+            String password = System.getenv("DB_PASSWORD");
+            if (password == null) {
+                password = "YOUR_DATABASE_PASSWORD"; // fallback for local testing only
+            }
+
+            connection = DriverManager.getConnection(
+                    "jdbc:mysql://127.0.0.1:3306/nn_motors_db",
+                    "nn_motors_app",
+                    password
+            );
+        }
+
+        return connection;
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\model\Product.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.model;
+
+/**
+ *
+ * @author pasin
+ */
+public class Product {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\util\SceneNavigator.java ---
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package lk.ijse.nnmotorsmanagementsystem.util;
+
+/**
+ *
+ * @author pasin
+ */
+public class SceneNavigator {
+    
+}
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\Launcher.java ---
+package lk.ijse.nnmotorsmanagementsystem;
+
+public class Launcher {
+    public static void main(String[] args) {
+        NNMotorsManagementSystem.main(args);
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\java\lk\ijse\nnmotorsmanagementsystem\NNMotorsManagementSystem.java ---
+package lk.ijse.nnmotorsmanagementsystem;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.net.URL;
+
+public class NNMotorsManagementSystem extends Application {
+
+    @Override
+    public void start(Stage stage) throws Exception {
+        URL fxmlUrl = getClass().getResource("/Login.fxml");
+        if (fxmlUrl == null) {
+            throw new IllegalStateException("Cannot find /Login.fxml on the classpath");
+        }
+
+        Parent root = FXMLLoader.load(fxmlUrl);
+        stage.setTitle("NN Motors Management System");
+        stage.setScene(new Scene(root));
+        stage.setResizable(false);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\resources\Dashboard.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\resources\Login.fxml ---
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="458.0" prefWidth="635.0"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="lk.ijse.nnmotorsmanagementsystem.controller.LoginController">
+   <center>
+      <VBox alignment="TOP_CENTER" maxHeight="350.0" maxWidth="350.0" prefHeight="350.0" prefWidth="350.0"
+            style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 30; -fx-spacing: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+         <children>
+            <Label text="N.N Motors - Admin Login">
+               <font>
+                  <Font name="System Bold" size="24.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="30.0" />
+               </VBox.margin>
+            </Label>
+            <TextField fx:id="txtUsername" alignment="CENTER" prefWidth="250.0" promptText="Username">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </TextField>
+            <PasswordField fx:id="txtPassword" alignment="CENTER" prefWidth="250.0" promptText="Password">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </PasswordField>
+            <Button defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" prefWidth="250.0"
+                    style="-fx-background-color: lightgreen;" text="Login">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </Button>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\resources\ProductForm.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\resources\ProductUpdate.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\src\main\resources\style.css ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\target\classes\Dashboard.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\target\classes\Login.fxml ---
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="458.0" prefWidth="635.0"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="lk.ijse.nnmotorsmanagementsystem.controller.LoginController">
+   <center>
+      <VBox alignment="TOP_CENTER" maxHeight="350.0" maxWidth="350.0" prefHeight="350.0" prefWidth="350.0"
+            style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 30; -fx-spacing: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+         <children>
+            <Label text="N.N Motors - Admin Login">
+               <font>
+                  <Font name="System Bold" size="24.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="30.0" />
+               </VBox.margin>
+            </Label>
+            <TextField fx:id="txtUsername" alignment="CENTER" prefWidth="250.0" promptText="Username">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </TextField>
+            <PasswordField fx:id="txtPassword" alignment="CENTER" prefWidth="250.0" promptText="Password">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </PasswordField>
+            <Button defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" prefWidth="250.0"
+                    style="-fx-background-color: lightgreen;" text="Login">
+               <font>
+                  <Font size="22.0" />
+               </font>
+            </Button>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\target\classes\ProductForm.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\target\classes\ProductUpdate.fxml ---
+
+
+
+--- FILE: D:\bbbbbbb\Documents\NetBeansProjects\NNMotorsManagementSystem\target\classes\style.css ---
+
+

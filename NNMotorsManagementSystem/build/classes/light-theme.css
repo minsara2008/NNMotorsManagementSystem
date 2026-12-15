@@ -1,0 +1,142 @@
+.theme-light {
+    -fx-base: #e8f0f3;
+    -fx-background: #eaf2f6;
+    -fx-control-inner-background: #fbfdff;
+    -fx-text-fill: #142a38;
+}
+
+.theme-light.app-root,
+.theme-light .page-content {
+    -fx-background-color: linear-gradient(to bottom right, #f4f9fc, #e1edf3);
+}
+
+.theme-light .top-bar,
+.theme-light .login-panel,
+.theme-light .content-section,
+.theme-light .stat-panel {
+    -fx-background-color: rgba(255, 255, 255, 0.72);
+    -fx-border-color: rgba(255, 255, 255, 0.94);
+    -fx-effect: dropshadow(gaussian, rgba(47, 86, 108, 0.16), 22, 0.18, 0, 7);
+}
+
+.theme-light .brand-title,
+.theme-light .page-title,
+.theme-light .section-title,
+.theme-light .label {
+    -fx-text-fill: #142a38;
+}
+
+.theme-light .muted-text {
+    -fx-text-fill: #4a6371;
+}
+
+.theme-light .alert-banner {
+    -fx-background-color: rgba(255, 246, 224, 0.92);
+    -fx-border-color: rgba(228, 185, 102, 0.78);
+    -fx-effect: dropshadow(gaussian, rgba(145, 105, 35, 0.12), 16, 0.12, 0, 4);
+}
+
+.theme-light .alert-heading,
+.theme-light .alert-message {
+    -fx-text-fill: #593907;
+}
+
+.theme-light .alert-badge {
+    -fx-background-color: #a93c2b;
+    -fx-text-fill: #ffffff;
+}
+
+.theme-light .primary-button {
+    -fx-background-color: linear-gradient(to bottom, #167b73, #12645f);
+    -fx-border-color: rgba(255, 255, 255, 0.46);
+    -fx-text-fill: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(18, 100, 95, 0.2), 12, 0.12, 0, 3);
+}
+
+.theme-light .primary-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #218f86, #16756e);
+}
+
+.theme-light .secondary-button {
+    -fx-background-color: rgba(255, 255, 255, 0.72);
+    -fx-text-fill: #183442;
+    -fx-border-color: rgba(91, 128, 145, 0.36);
+}
+
+.theme-light .secondary-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.96);
+    -fx-border-color: rgba(45, 114, 132, 0.66);
+}
+
+.theme-light .table-view,
+.theme-light .text-field,
+.theme-light .password-field,
+.theme-light .combo-box,
+.theme-light .date-picker,
+.theme-light .spinner,
+.theme-light .text-area {
+    -fx-background-color: rgba(255, 255, 255, 0.84);
+    -fx-control-inner-background: #fbfdff;
+    -fx-text-fill: #142a38;
+    -fx-prompt-text-fill: #647d8b;
+    -fx-border-color: rgba(77, 117, 137, 0.38);
+}
+
+.theme-light .text-field:focused,
+.theme-light .password-field:focused,
+.theme-light .combo-box:focused,
+.theme-light .date-picker:focused,
+.theme-light .spinner:focused,
+.theme-light .text-area:focused {
+    -fx-border-color: #218f9a;
+    -fx-effect: dropshadow(gaussian, rgba(33, 143, 154, 0.2), 10, 0.12, 0, 1);
+}
+
+.theme-light .table-view .column-header-background {
+    -fx-background-color: rgba(218, 234, 241, 0.94);
+}
+
+.theme-light .table-view .column-header,
+.theme-light .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent rgba(87, 124, 142, 0.2) transparent;
+}
+
+.theme-light .table-row-cell {
+    -fx-background-color: rgba(255, 255, 255, 0.82);
+    -fx-text-background-color: #142a38;
+}
+
+.theme-light .table-row-cell:odd {
+    -fx-background-color: rgba(235, 244, 248, 0.78);
+}
+
+.theme-light .table-row-cell:selected {
+    -fx-background-color: #b7dce0;
+    -fx-text-background-color: #102d39;
+}
+
+.theme-light .tab-pane .tab-header-area .tab {
+    -fx-background-color: rgba(220, 234, 240, 0.78);
+}
+
+.theme-light .tab-pane .tab-header-area .tab:selected,
+.theme-light .tab-pane .tab-content-area {
+    -fx-background-color: rgba(255, 255, 255, 0.76);
+}
+
+.theme-light .tab-pane .tab-label,
+.theme-light .combo-box .list-cell {
+    -fx-text-fill: #142a38;
+}
+
+.theme-light .combo-box-popup .list-view,
+.theme-light .date-picker-popup {
+    -fx-background-color: #f8fcfe;
+    -fx-border-color: #9eb8c4;
+}
+
+.theme-light .combo-box-popup .list-cell:hover,
+.theme-light .date-picker-popup .day-cell:hover {
+    -fx-background-color: #d5e9ed;
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane maxHeight="Infinity" maxWidth="Infinity" prefHeight="700.0" prefWidth="1050.0" styleClass="app-root"
+			xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+			fx:controller="lk.ijse.nnmotorsmanagementsystem.controller.ProductUpdateController">
+	<stylesheets>
+		<URL value="@style.css" />
+	</stylesheets>
+	<top>
+		<VBox spacing="6.0" styleClass="top-bar">
+			<padding><Insets bottom="18.0" left="24.0" right="24.0" top="18.0" /></padding>
+			<HBox alignment="CENTER_LEFT" spacing="10.0">
+				<Label styleClass="brand-title" text="N.N Motors" HBox.hgrow="ALWAYS" />
+				<Button onAction="#showDashboard" styleClass="secondary-button" text="Dashboard" />
+				<Button onAction="#toggleTheme" styleClass="secondary-button" text="Switch theme" />
+			</HBox>
+			<Label styleClass="page-title" text="Spare parts" />
+		</VBox>
+	</top>
+	<center>
+		<VBox spacing="14.0" styleClass="page-content">
+			<padding><Insets bottom="24.0" left="28.0" right="28.0" top="24.0" /></padding>
+			<HBox alignment="CENTER_LEFT" spacing="10.0">
+				<TextField fx:id="txtSearch" promptText="Search by SKU or part name" HBox.hgrow="ALWAYS" />
+				<ComboBox fx:id="cmbCategoryFilter" prefWidth="190.0" promptText="All categories" />
+				<ComboBox fx:id="cmbVehicleFilter" prefWidth="190.0" promptText="All vehicle types" />
+				<Button onAction="#searchProducts" styleClass="secondary-button" text="Search" />
+			</HBox>
+			<TableView fx:id="tblProducts" VBox.vgrow="ALWAYS">
+				<columns>
+					<TableColumn fx:id="colSku" prefWidth="170.0" text="SKU (part code)" />
+					<TableColumn fx:id="colName" prefWidth="330.0" text="Part name" />
+					<TableColumn fx:id="colCategory" prefWidth="180.0" text="Category" />
+					<TableColumn fx:id="colVehicleType" prefWidth="150.0" text="Vehicle" />
+					<TableColumn fx:id="colStock" prefWidth="100.0" text="In stock" />
+					<TableColumn fx:id="colPrice" prefWidth="120.0" text="Price (LKR)" />
+				</columns>
+			</TableView>
+			<HBox alignment="CENTER_LEFT" spacing="10.0">
+				<Label fx:id="lblStatus" styleClass="muted-text" text="" HBox.hgrow="ALWAYS" wrapText="true" />
+				<Button onAction="#showDashboard" styleClass="secondary-button" text="Dashboard" />
+				<Button onAction="#addProduct" styleClass="primary-button" text="Add spare part" />
+				<Button onAction="#editSelected" styleClass="secondary-button" text="Edit selected" />
+				<Button onAction="#deactivateSelected" styleClass="secondary-button" text="Deactivate" />
+			</HBox>
+		</VBox>
+	</center>
+</BorderPane>
